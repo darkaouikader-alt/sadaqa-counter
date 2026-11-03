@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#1F7A4D"/>
+      <stop offset=".55" stop-color="#0B4D32"/>
+      <stop offset="1" stop-color="#05291B"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9A227"/>
+      <stop offset=".5" stop-color="#E6C76A"/>
+      <stop offset="1" stop-color="#B8901C"/>
+    </linearGradient>
+    <pattern id="lattice" width="64" height="64" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#E6C76A" stroke-width="1.2" opacity=".14">
+        <rect x="22" y="22" width="20" height="20"/>
+        <rect x="22" y="22" width="20" height="20" transform="rotate(45 32 32)"/>
+        <path d="M0 0 18 18M64 0 46 18M0 64 18 46M64 64 46 46"/>
+      </g>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#lattice)"/>
+  <g transform="translate(256 256)">
+    <!-- Étoile à 8 branches (Rub el Hizb) -->
+    <g fill="url(#gold)">
+      <rect x="-140" y="-140" width="280" height="280" rx="6"/>
+      <rect x="-140" y="-140" width="280" height="280" rx="6" transform="rotate(45)"/>
+    </g>
+    <circle r="112" fill="#0B4D32"/>
+    <circle r="112" fill="none" stroke="#05291B" stroke-width="6"/>
+    <circle r="98" fill="none" stroke="url(#gold)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+    <!-- Croissant -->
+    <path fill="url(#gold)" d="M18 -66 A70 70 0 1 0 18 66 A56 56 0 1 1 18 -66 Z"/>
+    <path fill="url(#gold)" transform="translate(40 0) scale(.9)" d="M0 -26 7.6 -10.5 25 -8 12.4 4.2 15.3 21.5 0 13.4 -15.3 21.5 -12.4 4.2 -25 -8 -7.6 -10.5Z"/>
+  </g>
+</svg>

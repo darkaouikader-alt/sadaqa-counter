@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sadaqa Counter</title>
+  <meta name="description" content="Compteur de sadaqa et boussole Qibla — tout reste sur le téléphone.">
+
+  <!-- PWA / iOS -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0B4D32">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sadaqa">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+
+  <link rel="preload" href="fonts/amiri-arabic-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Symboles SVG réutilisables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gold-grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#C9A227"/>
+        <stop offset=".5" stop-color="#E6C76A"/>
+        <stop offset="1" stop-color="#C9A227"/>
+      </linearGradient>
+      <symbol id="star8" viewBox="-50 -50 100 100">
+        <rect x="-35" y="-35" width="70" height="70"/>
+        <rect x="-35" y="-35" width="70" height="70" transform="rotate(45)"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <h1 class="brand"><span class="ar" lang="ar">صدقة</span><span class="lat" id="app-name">Sadaqa Counter</span></h1>
+    </header>
+
+    <main>
+      <!-- ===================== Onglet 1 : Compteur ===================== -->
+      <section id="tab-counter" class="tab" role="tabpanel" aria-labelledby="tabbtn-counter">
+        <div class="summary">
+          <div class="summary-label" id="due-label">Montant dû · <span class="ar" lang="ar">صدقة</span></div>
+          <div class="amount" id="due-amount" aria-live="polite">0,00 €</div>
+          <div class="count-line"><strong id="count-total">0</strong> <span id="count-word">gros mot</span> en attente</div>
+        </div>
+
+        <div class="tap-zone" id="tap-zone">
+          <svg class="ornament" id="tap-ornament" viewBox="-100 -100 200 200" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.2">
+              <circle r="96" stroke-dasharray="1 5" stroke-linecap="round"/>
+              <use href="#star8" x="-92" y="-92" width="184" height="184"/>
+              <circle r="78"/>
+            </g>
+            <g fill="currentColor">
+              <circle cx="0" cy="-88" r="2.4"/><circle cx="0" cy="88" r="2.4"/>
+              <circle cx="-88" cy="0" r="2.4"/><circle cx="88" cy="0" r="2.4"/>
+            </g>
+          </svg>
+          <button class="tap-btn" id="tap-btn" type="button" aria-label="Ajouter un gros mot">
+            <span class="plus">+1</span>
+            <span class="sub">gros mot</span>
+          </button>
+        </div>
+
+        <div class="row actions">
+          <button class="btn" id="undo-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+            Annuler
+          </button>
+          <button class="btn btn-primary" id="give-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            J'ai donné
+          </button>
+        </div>
+
+        <section class="card" aria-labelledby="stats-title">
+          <h2 id="stats-title">Statistiques</h2>
+          <div class="stats">
+            <div class="stat"><div class="k">Aujourd'hui</div><div class="v" id="st-day">0</div><div class="e" id="st-day-e">0 €</div></div>
+            <div class="stat"><div class="k">Semaine</div><div class="v" id="st-week">0</div><div class="e" id="st-week-e">0 €</div></div>
+            <div class="stat"><div class="k">Mois</div><div class="v" id="st-month">0</div><div class="e" id="st-month-e">0 €</div></div>
+          </div>
+          <div class="totals">
+            <div class="stat given"><div class="k">Total donné</div><div class="v" id="st-given">0 €</div></div>
+            <div class="stat"><div class="k">Gros mots (total)</div><div class="v" id="st-all">0</div></div>
+          </div>
+        </section>
+
+        <!-- Rappel sourcé (Sahih Muslim, n° 2588). Supprime ce bloc si tu n'en veux pas. -->
+        <section class="card reminder" aria-label="Rappel">
+          <div class="ar" lang="ar">مَا نَقَصَتْ صَدَقَةٌ مِنْ مَالٍ</div>
+          <p>« Une aumône ne diminue en rien les biens. »</p>
+          <cite>Hadith rapporté par Abû Hurayra — Sahîh Muslim, n° 2588</cite>
+        </section>
+
+        <section class="card" aria-labelledby="hist-title">
+          <h2 id="hist-title">Historique</h2>
+          <ul class="history" id="history"></ul>
+          <p class="empty" id="history-empty">Aucun enregistrement pour l'instant.</p>
+          <button class="btn btn-small btn-block" id="history-more" type="button" hidden>Afficher plus</button>
+        </section>
+
+        <section class="card" aria-labelledby="settings-title">
+          <h2 id="settings-title">Réglages &amp; sauvegarde</h2>
+          <div class="field">
+            <label for="rate-input">Montant par gros mot</label>
+            <div class="input-suffix">
+              <input class="input" id="rate-input" type="text" inputmode="decimal" autocomplete="off" value="1">
+              <span>€</span>
+            </div>
+            <span class="small muted">S'applique aux prochains taps (l'historique garde son montant).</span>
+          </div>
+          <hr class="divider">
+          <div class="settings-list">
+            <button class="btn btn-block" id="export-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+              Exporter une sauvegarde (JSON)
+            </button>
+            <button class="btn btn-block" id="import-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+              Importer une sauvegarde
+            </button>
+            <input type="file" id="import-file" accept="application/json,.json" hidden>
+            <p class="small muted" id="backup-info"></p>
+            <button class="btn btn-block btn-danger" id="reset-btn" type="button">Remise à zéro…</button>
+            <p class="small muted" id="storage-info"></p>
+            <p class="small muted" id="version-info"></p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ===================== Onglet 2 : Qibla ===================== -->
+      <section id="tab-qibla" class="tab" role="tabpanel" aria-labelledby="tabbtn-qibla" hidden>
+        <div class="qibla-head">
+          <div class="summary-label">Direction de la Qibla · <span class="ar" lang="ar">القبلة</span></div>
+          <div class="qibla-angle" id="q-angle">—</div>
+          <div class="qibla-meta" id="q-meta">Position inconnue</div>
+        </div>
+
+        <div class="compass-wrap inactive" id="compass">
+          <div class="compass-halo"></div>
+          <svg viewBox="-160 -160 320 320" role="img" aria-label="Boussole Qibla">
+            <defs>
+              <radialGradient id="dial-bg" r="0.6">
+                <stop offset="0" stop-color="#0E5C3C"/>
+                <stop offset="1" stop-color="#05241A"/>
+              </radialGradient>
+            </defs>
+            <circle r="150" fill="url(#dial-bg)" stroke="url(#gold-grad)" stroke-width="3"/>
+            <g id="dial">
+              <g id="ticks"></g>
+              <g fill="none" stroke="#E6C76A" stroke-width="0.8" opacity="0.35">
+                <use href="#star8" x="-62" y="-62" width="124" height="124"/>
+                <circle r="44"/>
+              </g>
+              <g id="dial-labels" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="central"></g>
+              <!-- Repère Kaaba (positionné par qibla.js) -->
+              <g id="kaaba-marker" visibility="hidden">
+                <line x1="0" y1="-48" x2="0" y2="-70" stroke="url(#gold-grad)" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/>
+                <g transform="translate(0 -88)">
+                  <rect x="-13" y="-13" width="26" height="26" rx="2" fill="#111" stroke="url(#gold-grad)" stroke-width="2"/>
+                  <rect x="-13" y="-6" width="26" height="4" fill="url(#gold-grad)"/>
+                </g>
+              </g>
+            </g>
+            <!-- Index fixe : haut du téléphone -->
+            <path d="M0 -158 L9 -140 L-9 -140 Z" fill="#F7F1E1"/>
+            <circle r="5" fill="url(#gold-grad)"/>
+          </svg>
+        </div>
+
+        <div class="guidance" id="q-guidance" aria-live="polite">Active la boussole pour commencer.</div>
+
+        <div id="q-notices"></div>
+
+        <div class="row actions">
+          <button class="btn btn-gold" id="q-start" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5z"/></svg>
+            Activer la boussole
+          </button>
+        </div>
+
+        <section class="card" aria-labelledby="loc-title">
+          <h2 id="loc-title">Ma position</h2>
+          <button class="btn btn-block btn-primary" id="q-locate" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            Me localiser (GPS)
+          </button>
+          <div class="field" style="margin-top:14px">
+            <label for="city-input">…ou chercher une ville</label>
+            <input class="input" id="city-input" type="search" placeholder="Paris, Casablanca, Alger…" autocomplete="off" enterkeyhint="search">
+            <ul class="city-results" id="city-results"></ul>
+          </div>
+          <details>
+            <summary class="muted small" style="padding:6px 0">…ou saisir des coordonnées</summary>
+            <div class="row" style="margin-top:8px">
+              <div class="field"><label for="lat-input">Latitude</label><input class="input" id="lat-input" inputmode="decimal" placeholder="48,8566"></div>
+              <div class="field"><label for="lon-input">Longitude</label><input class="input" id="lon-input" inputmode="decimal" placeholder="2,3522"></div>
+            </div>
+            <span class="small muted">Sud et ouest en négatif (ex. New York : 40,71 / −74,01).</span>
+            <button class="btn btn-block" id="coords-btn" type="button" style="margin-top:10px">Utiliser ces coordonnées</button>
+          </details>
+        </section>
+
+        <section class="card" aria-labelledby="det-title">
+          <h2 id="det-title">Détails</h2>
+          <dl class="details">
+            <dt>Cap du téléphone</dt><dd id="d-heading">—</dd>
+            <dt>Déclinaison magnétique</dt><dd id="d-decl">—</dd>
+            <dt>Précision du capteur</dt><dd id="d-acc">—</dd>
+            <dt>Marge d'erreur estimée</dt><dd id="d-err">—</dd>
+            <dt>Source</dt><dd id="d-src">—</dd>
+          </dl>
+          <p class="small muted" style="margin:12px 0 0">Tiens le téléphone à plat, loin des objets métalliques, aimants et coques magnétiques.</p>
+        </section>
+
+        <section class="card" aria-labelledby="demo-title">
+          <h2 id="demo-title">Mode démo</h2>
+          <div class="switch-row">
+            <label for="demo-toggle">Simuler la direction (pour tester sur ordinateur)</label>
+            <input type="checkbox" id="demo-toggle">
+          </div>
+          <div id="demo-controls" hidden>
+            <input type="range" id="demo-slider" min="0" max="359" step="1" value="0" aria-label="Direction simulée">
+            <div class="small muted" id="demo-value">Cap simulé : 0°</div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Onglets">
+      <div class="tabbar-inner" role="tablist">
+        <button type="button" role="tab" id="tabbtn-counter" aria-controls="tab-counter" aria-selected="true" data-tab="counter">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14"/><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>
+          Compteur
+        </button>
+        <button type="button" role="tab" id="tabbtn-qibla" aria-controls="tab-qibla" aria-selected="false" data-tab="qibla">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 4.5 14.5 12 12 19.5 9.5 12z"/><path d="M12 4.5 14.5 12h-5z" fill="currentColor"/></svg>
+          Qibla
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Dialogues -->
+  <dialog id="dlg-give">
+    <form method="dialog" id="give-form">
+      <h3>J'ai donné</h3>
+      <p id="give-text">Montant versé en sadaqa :</p>
+      <div class="field input-suffix">
+        <input class="input" id="give-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Montant donné">
+        <span>€</span>
+      </div>
+      <div class="row">
+        <button class="btn" value="cancel" formnovalidate type="submit">Annuler</button>
+        <button class="btn btn-primary" value="ok" type="submit">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-confirm">
+    <form method="dialog">
+      <h3 id="confirm-title">Confirmer</h3>
+      <p id="confirm-text"></p>
+      <div class="row">
+        <button class="btn" value="cancel" type="submit">Annuler</button>
+        <button class="btn btn-primary" id="confirm-ok" value="ok" type="submit">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-action" hidden></button></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
