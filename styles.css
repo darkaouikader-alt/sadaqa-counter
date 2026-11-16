@@ -364,6 +364,8 @@ main {
 .history .item .amt { font-variant-numeric: tabular-nums; min-width: 72px; text-align: right; }
 .history .item.don .amt { color: var(--emerald-light); }
 .history .del { border: 0; background: none; color: var(--cream-faint); width: 32px; height: 32px; border-radius: 8px; font-size: 18px; }
+.history-actions { margin-top: 12px; }
+.history-actions:not(:has(button:not([hidden]))) { display: none; }
 .empty { text-align: center; color: var(--cream-faint); padding: 8px 0; margin: 0; }
 
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
