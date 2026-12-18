@@ -9,7 +9,7 @@ export const formatEuroShort = (cents) => (cents % 100 === 0 ? euroInt.format(ce
 
 /** « 12,5 » / « 12.50 » / « 12 € » → 1250 (centimes), ou NaN. */
 export function parseEuroToCents(text) {
-  const s = String(text ?? '').trim().replace(/[€\s  ]/g, '').replace(',', '.');
+  const s = String(text ?? '').trim().replace(/[€\s\u00a0\u202f]/g, '').replace(',', '.');
   if (!/^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(s)) return NaN;
   return Math.round(Number(s) * 100);
 }
@@ -31,7 +31,7 @@ export function toast(message, { action, onAction, duration = 2600 } = {}) {
   clearTimeout(toastTimer);
   if (duration > 0) toastTimer = setTimeout(hideToast, duration);
 }
-function hideToast() { toastEl.classList.remove('show'); }
+export function hideToast() { toastEl.classList.remove('show'); }
 
 /* ---------- Confirmation (dialog natif) ---------- */
 const dlg = document.getElementById('dlg-confirm');
@@ -46,6 +46,34 @@ export function confirmDialog({ title, text, ok = 'OK', danger = false }) {
     dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
     dlg.showModal();
   });
+}
+
+/* ---------- Navigation entre onglets (gérée par app.js) ---------- */
+export function goToTab(name, focusId) {
+  document.dispatchEvent(new CustomEvent('app:navigate', { detail: { name, focusId } }));
+}
+
+/* ---------- Téléchargement / partage de fichier ---------- */
+export async function saveFile(content, name, type) {
+  const file = new File([content], name, { type });
+  // Sur iPhone, la feuille de partage permet « Enregistrer dans Fichiers », AirDrop, mail…
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return true;
+    } catch (err) {
+      if (err.name === 'AbortError') return false;
+    }
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  return true;
 }
 
 /* ---------- Retour haptique ----------

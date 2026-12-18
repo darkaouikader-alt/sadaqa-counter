@@ -2,14 +2,28 @@
 // Les montants sont stockés en centimes (entiers) pour éviter les erreurs d'arrondi.
 
 const KEY = 'sadaqa-counter:v1';
-const SCHEMA = 1;
+const SCHEMA = 2;           // 2 = ajout du suivi des prières (les sauvegardes v1 restent importables)
 const APP_ID = 'sadaqa-counter';
+const METHOD_KEYS = ['uoif', 'france15', 'france18', 'mwl', 'isna', 'egypt', 'makkah', 'morocco', 'algeria'];
+
+export const defaultPrayerSettings = () => ({
+  method: 'uoif',
+  asr: 'standard',               // 'standard' (Chaféite, Malékite, Hanbalite) ou 'hanafi'
+  offsets: [0, 0, 0, 0, 0],      // minutes ajoutées à chaque prière (pour coller à ta mosquée)
+  fixed: ['', '', '', '', ''],   // heure fixe « HH:MM » (vide = calculée)
+  mosque: '',                    // nom ou lien Mawaqit de ta mosquée (simple mémo)
+  alarmMinutes: 10,              // rappel du calendrier iPhone : minutes avant la prière
+  inAppReminder: true,           // bandeau dans l'app à l'heure de la prière
+  icsUntil: null,                // dernier jour déjà exporté vers le Calendrier (AAAA-MM-JJ)
+});
 
 const fresh = () => ({
   schema: SCHEMA,
   settings: { rateCents: 100 },
   taps: [],        // [{ t: horodatage ms, c: centimes }]
   donations: [],   // [{ t: horodatage ms, c: centimes }]
+  prayers: {},     // { 'AAAA-MM-JJ': masque 5 bits (Fajr=1, Dhuhr=2, Asr=4, Maghrib=8, Icha=16) }
+  prayerSettings: defaultPrayerSettings(),
   location: null,  // { lat, lon, label, source, t }
   lastBackup: null,
   createdAt: Date.now(),
@@ -23,6 +37,32 @@ const cleanEntries = (arr, { allowZero = false } = {}) =>
     .map((e) => ({ t: Math.round(e.t), c: e.c }))
     .sort((a, b) => a.t - b.t);
 
+function cleanPrayers(obj) {
+  const out = {};
+  if (obj && typeof obj === 'object') {
+    for (const [k, v] of Object.entries(obj)) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k) && isInt(v) && v > 0 && v < 32) out[k] = v;
+    }
+  }
+  return out;
+}
+
+function cleanPrayerSettings(p) {
+  const d = defaultPrayerSettings();
+  if (!p || typeof p !== 'object') return d;
+  const five = (arr, fn, def) => [0, 1, 2, 3, 4].map((i) => fn(Array.isArray(arr) ? arr[i] : undefined, def[i]));
+  return {
+    method: METHOD_KEYS.includes(p.method) ? p.method : d.method,
+    asr: p.asr === 'hanafi' ? 'hanafi' : 'standard',
+    offsets: five(p.offsets, (v, def) => (isInt(v) && Math.abs(v) <= 120 ? v : def), d.offsets),
+    fixed: five(p.fixed, (v, def) => (typeof v === 'string' && /^\d{1,2}:\d{2}$/.test(v) ? v : def), d.fixed),
+    mosque: typeof p.mosque === 'string' ? p.mosque.slice(0, 200) : '',
+    alarmMinutes: isInt(p.alarmMinutes) && p.alarmMinutes >= 0 && p.alarmMinutes <= 60 ? p.alarmMinutes : d.alarmMinutes,
+    inAppReminder: p.inAppReminder !== false,
+    icsUntil: typeof p.icsUntil === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.icsUntil) ? p.icsUntil : null,
+  };
+}
+
 /** Valide et nettoie un état (local ou importé). Lève une erreur si inexploitable. */
 export function normalize(raw) {
   if (!raw || typeof raw !== 'object') throw new Error('Fichier illisible.');
@@ -35,6 +75,8 @@ export function normalize(raw) {
   s.settings.rateCents = isInt(rate) && rate > 0 && rate <= 1_000_000 ? rate : 100;
   s.taps = cleanEntries(data.taps, { allowZero: true });
   s.donations = cleanEntries(data.donations);
+  s.prayers = cleanPrayers(data.prayers);
+  s.prayerSettings = cleanPrayerSettings(data.prayerSettings);
   const loc = data.location;
   if (loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon) && Math.abs(loc.lat) <= 90 && Math.abs(loc.lon) <= 180) {
     s.location = { lat: loc.lat, lon: loc.lon, label: String(loc.label ?? '').slice(0, 80), source: String(loc.source ?? 'manual'), t: loc.t ?? Date.now() };
@@ -94,11 +136,10 @@ export const store = {
 
   replace(newState) { state = newState; commit(); },
 
+  /** Remise à zéro du compteur (gros mots et dons). Les prières et réglages sont conservés. */
   reset() {
-    const keep = { location: state.location, rateCents: state.settings.rateCents };
-    state = fresh();
-    state.location = keep.location;
-    state.settings.rateCents = keep.rateCents;
+    state.taps = [];
+    state.donations = [];
     commit();
   },
 

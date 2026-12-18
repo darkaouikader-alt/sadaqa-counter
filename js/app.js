@@ -2,24 +2,30 @@
 
 import { store } from './storage.js';
 import { initCounter } from './counter.js';
+import { initPrayers } from './prayers.js';
 import { initQibla } from './qibla.js';
 import { toast } from './ui.js';
 
 initCounter();
-const qibla = initQibla();
+const panels = { prayers: initPrayers(), qibla: initQibla() };
 
 /* ---------- Onglets (l'app s'ouvre toujours sur le Compteur) ---------- */
 const tabs = [...document.querySelectorAll('[role="tab"]')];
-function showTab(name) {
+function showTab(name, focusId) {
   for (const t of tabs) {
     const on = t.dataset.tab === name;
     t.setAttribute('aria-selected', String(on));
     document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
   }
-  window.scrollTo({ top: 0 });
-  if (name === 'qibla') qibla.onShow(); else qibla.onHide();
+  for (const [key, panel] of Object.entries(panels)) {
+    if (key === name) panel.onShow(); else panel.onHide();
+  }
+  const target = focusId && document.getElementById(focusId);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else window.scrollTo({ top: 0 });
 }
 for (const t of tabs) t.addEventListener('click', () => showTab(t.dataset.tab));
+document.addEventListener('app:navigate', (e) => showTab(e.detail.name, e.detail.focusId));
 showTab('counter');
 
 /* ---------- Stockage persistant ---------- */

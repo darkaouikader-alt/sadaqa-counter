@@ -120,7 +120,7 @@ export const CITIES = [
   ['Sydney', 'Australie', -33.8688, 151.2093],
 ];
 
-const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’'\-]/g, ' ');
+const strip = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’'\-]/g, ' ');
 
 /** Recherche tolérante (sans accents, début de mot). */
 export function searchCities(query, limit = 8) {
@@ -136,4 +136,14 @@ export function searchCities(query, limit = 8) {
     if (score >= 0) scored.push([score, c]);
   }
   return scored.sort((a, b) => a[0] - b[0] || a[1][0].localeCompare(b[1][0], 'fr')).slice(0, limit).map((x) => x[1]);
+}
+
+/** Ville connue la plus proche (à moins de `maxKm`), ou null. */
+export function nearestCityName(lat, lon, distanceFn, maxKm = 25) {
+  let best = null;
+  for (const c of CITIES) {
+    const d = distanceFn(lat, lon, c[2], c[3]);
+    if (!best || d < best.d) best = { c, d };
+  }
+  return best && best.d < maxKm ? best.c[0] : null;
 }

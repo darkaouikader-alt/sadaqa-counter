@@ -6,94 +6,79 @@ Durée : 15 minutes environ. Tout est gratuit : un compte GitHub suffit. Pas bes
 
 ---
 
-## 1. Créer un compte GitHub
+## 1. Mettre les fichiers sur GitHub (sur ordinateur)
 
-1. Va sur <https://github.com/signup> et crée un compte gratuit.
-2. Choisis bien ton **nom d'utilisateur** : il apparaîtra dans l'adresse de l'app (`https://NOM-UTILISATEUR.github.io/...`).
+1. Décompresse `sadaqa-counter.zip`. **Ouvre** le dossier obtenu : tu dois voir `index.html`, `sw.js`, `styles.css` et les dossiers `js`, `icons`, `fonts`…
+2. Sur <https://github.com>, clique sur **+** (en haut à droite), puis **New repository**.
+3. Remplis le formulaire :
+   - **Repository name** : `sadaqa-counter`
+   - Choisis **Public** (obligatoire pour GitHub Pages gratuit). Ton historique n'y est pas : il reste sur ton téléphone.
+4. Clique sur **Create repository**, puis sur le lien **uploading an existing file**.
+5. Dans le dossier où tu vois `index.html`, sélectionne **tout** (Ctrl+A ou Cmd+A) et glisse la sélection dans la page GitHub. Glisse le *contenu*, pas le dossier lui-même.
+6. Clique sur **Commit changes**.
+7. Vérifie que la page du dépôt affiche directement `index.html` dans la liste.
 
-## 2. Créer le dépôt et y mettre les fichiers
+## 2. Activer GitHub Pages
 
-La méthode la plus simple se fait depuis un ordinateur, dans le navigateur :
+1. Dans le dépôt, ouvre **Settings → Pages**.
+2. Règle les options :
+   - **Source** : **Deploy from a branch**
+   - **Branch** : `main`, dossier `/ (root)`
+3. Clique sur **Save**.
+4. Attends 2 minutes et recharge la page. En haut apparaît **« Your site is live at »** avec l'adresse `https://TON-NOM.github.io/sadaqa-counter/`.
+5. Clique sur **Visit site** : l'app doit s'afficher.
 
-1. Connecté à GitHub, clique sur **+** (en haut à droite), puis **New repository**.
-2. **Repository name** : `sadaqa-counter` (ou un autre nom, sans espace).
-3. Choisis **Public**. GitHub Pages gratuit exige un dépôt public. Ton historique, lui, n'y est **pas** : il reste uniquement sur ton téléphone.
-4. Clique sur **Create repository**.
-5. Sur la page du dépôt vide, clique sur le lien **uploading an existing file**.
-6. Glisse-dépose **tout le contenu** du dossier `sadaqa-counter` : `index.html`, `styles.css`, `sw.js`, `manifest.webmanifest`, `.nojekyll`, et les dossiers `js/`, `icons/`, `fonts/`, etc.
-   - Glisse le *contenu* du dossier, pas le dossier lui-même : `index.html` doit être à la racine du dépôt.
-   - Le fichier `.nojekyll` est caché sur Mac. Dans le Finder, appuie sur `Cmd + Maj + .` pour l'afficher. S'il manque, l'app fonctionne quand même.
-   - Le dossier `node_modules` n'est pas nécessaire : ne l'envoie pas.
-7. En bas, clique sur **Commit changes**.
+> Si tu vois « 404 » ou « Site not found » : le dépôt est privé, Pages n'est pas activé, ou `index.html` est dans un sous-dossier. Reprends les étapes 1 et 2.
 
-*Variante si tu connais Git :*
+## 3. Installer l'app sur l'iPhone
 
-```bash
-git remote add origin https://github.com/NOM-UTILISATEUR/sadaqa-counter.git
-```
+1. Ouvre **Safari** (pas Chrome) et va à l'adresse de ton site.
+2. Touche **Partager** (carré avec une flèche). Sur iOS 26, touche d'abord **⋯**, puis **Partager**.
+3. Touche **Sur l'écran d'accueil**, puis **Ajouter**.
+4. Ouvre ensuite toujours l'app **depuis l'icône verte et dorée**. Les données de Safari et celles de l'app sont séparées.
 
-```bash
-git push -u origin main
-```
+## 4. Autoriser la position et la boussole
 
-## 3. Activer GitHub Pages
-
-1. Dans le dépôt, ouvre **Settings** → **Pages** (menu de gauche).
-2. Dans **Build and deployment** → **Source**, choisis **Deploy from a branch**.
-3. **Branch** : `main`, dossier `/ (root)`, puis **Save**.
-4. Attends 1 à 2 minutes et recharge la page. L'adresse s'affiche alors :
-   `https://NOM-UTILISATEUR.github.io/sadaqa-counter/`
-5. Ouvre-la sur ordinateur pour vérifier que l'app s'affiche.
-
-## 4. Installer l'app sur l'iPhone
-
-1. Sur l'iPhone, ouvre **Safari**. Il faut Safari : depuis Chrome, l'ajout fonctionne moins bien.
-2. Tape l'adresse `https://NOM-UTILISATEUR.github.io/sadaqa-counter/`.
-3. Touche le bouton **Partager** (carré avec une flèche vers le haut).
-4. Fais défiler et touche **Sur l'écran d'accueil**. Sur iOS 26, touche d'abord **⋯**, puis **Partager**, puis **Sur l'écran d'accueil**.
-5. Laisse **Ouvrir comme app web** activé, garde ou modifie le nom (« Sadaqa »), puis touche **Ajouter**.
-6. L'icône verte et dorée apparaît sur l'écran d'accueil. Ouvre l'app **depuis cette icône** à partir de maintenant.
-
-> ⚠️ Les données de l'app installée sont **séparées** de celles de Safari. Utilise toujours l'icône, et fais tes sauvegardes depuis l'app.
-
-Une fois ouverte une première fois avec Internet, l'app fonctionne **hors ligne**.
-
-## 5. Autoriser la position et les capteurs de mouvement
-
-Dans l'onglet **Qibla** :
-
-1. Touche **Activer la boussole**.
-2. iOS demande l'accès à **« Mouvement et orientation »** : touche **Autoriser**.
-3. iOS demande ensuite ta **position** : touche **Autoriser lors de l'utilisation de l'app** (ou **Autoriser une fois**).
-4. Pose le téléphone à plat. Quand le cube doré arrive en haut et que le halo s'allume, tu es face à la Qibla.
-
-Sur iPhone, l'autorisation des capteurs est souvent redemandée à chaque ouverture de l'app : c'est normal.
+Dans l'onglet **Qibla**, touche **Activer la boussole**, puis **Autoriser** pour « Mouvement et orientation » et **Autoriser** pour la position. Cette position sert aussi au calcul des horaires de prière.
 
 **Si tu as refusé par erreur :**
+- **Position** : *Réglages → Confidentialité et sécurité → Service de localisation → Sites web Safari → Lorsque l'app est active*. Sinon, choisis simplement ta ville dans l'onglet Qibla.
+- **Mouvement** : ferme complètement l'app, rouvre-la et touche à nouveau **Activer la boussole**.
+- **« Calibration nécessaire »** : fais plusieurs grands 8 avec le téléphone, loin des objets métalliques.
 
-- **Position** : *Réglages → Confidentialité et sécurité → Service de localisation*. Vérifie qu'il est activé, puis ouvre **Sites web Safari** et choisis **Lorsque l'app est active**. Sinon, choisis simplement ta ville dans l'onglet Qibla : la direction sera tout aussi juste.
-- **Mouvement** : ferme complètement l'app (balaye-la vers le haut dans le sélecteur d'apps), rouvre-la et touche à nouveau **Activer la boussole**. Si la question ne revient pas : *Réglages → Apps → Safari → Avancé → Données de sites web*, supprime `github.io`, puis réessaie. Exporte une sauvegarde avant, par précaution.
-- Vérifie aussi *Réglages → Confidentialité et sécurité → Service de localisation → Services système → **Calibrage de la boussole*** (doit être activé).
+## 5. Régler les horaires de ta mosquée (onglet Prières)
 
-**Si l'app affiche « Calibration nécessaire »** : fais plusieurs grands 8 dans l'air avec le téléphone, loin des objets métalliques et des coques ou supports aimantés.
+1. En bas de l'onglet Prières, dans **Horaires de ma mosquée**, choisis la **méthode de calcul**. Pour la France, c'est souvent **UOIF (12°)** ; sinon, essaie **France 15°** ou **18°**.
+2. Colle le lien Mawaqit de ta mosquée dans **Ma mosquée**, puis touche **Ouvrir ma mosquée sur Mawaqit**.
+3. Compare avec les heures de l'app et ajuste chaque prière :
+   - avec **− / +**, minute par minute ;
+   - ou avec une **heure fixe**, si ta mosquée fixe par exemple Dhuhr à 13:30.
 
-## 6. Mettre l'app à jour après une modification
+## 6. Activer les rappels (Calendrier de l'iPhone)
 
-1. Modifie les fichiers voulus, sur ordinateur.
-2. Ouvre `sw.js` et **incrémente la version** tout en haut :
-   ```js
-   const CACHE_VERSION = 'v2'; // était 'v1'
-   ```
-   **Ne saute pas cette étape**, sinon l'iPhone continuera d'afficher l'ancienne version, gardée en cache pour le mode hors ligne.
-3. Envoie les fichiers modifiés sur GitHub : dans le dépôt, **Add file → Upload files**, glisse les fichiers, puis **Commit changes**. Ils remplacent les anciens.
-4. Attends 1 à 2 minutes que GitHub Pages republie le site.
-5. Sur l'iPhone, ouvre l'app avec Internet. Ferme-la et rouvre-la si besoin. Un message **« Nouvelle version installée — Recharger »** apparaît : touche **Recharger**.
-6. Le numéro de version est affiché en bas de l'onglet Compteur (*Réglages & sauvegarde*).
+Une web app ne peut pas programmer elle-même une notification à heure fixe. L'app crée donc des **événements de calendrier** avec alerte : ce sont de vraies notifications iOS, même app fermée et hors ligne.
 
-Tes données ne sont **pas** effacées par une mise à jour. Exporte quand même une sauvegarde avant une grosse modification.
+1. Dans l'onglet Prières, section **Rappels**, choisis quand être alerté (par exemple « 10 min avant »).
+2. Touche **Ajouter 30 jours de rappels au Calendrier**.
+3. iOS ouvre le fichier `prieres-….ics`. Touche **Ajouter tout**, puis choisis un calendrier. Le mieux est d'en créer un nommé « Prières », pour pouvoir le supprimer facilement.
+   - Si le fichier part dans **Téléchargements** : ouvre l'app **Fichiers**, touche le fichier `.ics`, puis **Ajouter tout**.
+4. Reviens une fois par mois : l'app indique jusqu'à quelle date tes rappels sont couverts, et le prochain export reprend le lendemain, sans doublon.
+5. Si tu changes de méthode ou d'ajustements, supprime le calendrier « Prières » (*Calendrier → Calendriers → (i) → Supprimer le calendrier*). Touche ensuite **Recommencer à partir d'aujourd'hui** et exporte à nouveau.
 
-## 7. Sauvegarder son historique
+## 7. Mettre l'app à jour après une modification
 
-- **Exporter** : onglet Compteur → *Réglages & sauvegarde* → **Exporter une sauvegarde**. La feuille de partage s'ouvre : choisis **Enregistrer dans Fichiers** (iCloud Drive), AirDrop ou Mail.
-- **Importer** : **Importer une sauvegarde**, puis choisis le fichier `.json`. Les données actuelles sont remplacées, après confirmation.
-- Pense à exporter une sauvegarde de temps en temps, et avant de supprimer l'app de l'écran d'accueil : supprimer l'icône **efface ses données**.
+1. Remplace les fichiers sur GitHub : dans le dépôt, **Add file → Upload files**, puis glisse **tout le contenu** du nouveau dossier, exactement comme à l'étape 1.5. Les fichiers existants sont remplacés.
+2. Clique sur **Commit changes**, puis attends 2 minutes.
+3. Vérifie sur GitHub que `sw.js` contient bien la nouvelle version (ligne 5, par exemple `'v3'`).
+4. Sur l'iPhone, ouvre l'app avec Internet, ferme-la complètement, puis rouvre-la. Touche **Recharger** si le message « Nouvelle version installée » apparaît.
+5. En bas de l'onglet Compteur, la ligne **« Version de l'app »** doit afficher la nouvelle version.
+
+Tes données (gros mots, dons, prières) ne sont **pas** effacées par une mise à jour.
+
+**Si tu modifies toi-même le code :** incrémente `CACHE_VERSION` dans `sw.js` (`'v3'` → `'v4'`…). Sinon, l'iPhone garde l'ancienne version en cache.
+
+## 8. Sauvegarder son historique
+
+- **Exporter** : onglet Compteur → *Réglages & sauvegarde* → **Exporter une sauvegarde**, puis choisis **Enregistrer dans Fichiers**. La sauvegarde contient aussi les prières cochées et les réglages de mosquée.
+- **Importer** : **Importer une sauvegarde**, puis choisis le fichier `.json`. Les anciennes sauvegardes, sans prières, restent importables.
+- Supprimer l'icône de l'écran d'accueil **efface les données** : exporte une sauvegarde avant.

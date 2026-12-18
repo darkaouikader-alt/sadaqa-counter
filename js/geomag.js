@@ -63,10 +63,6 @@ export function decimalYear(date = new Date()) {
 
 /**
  * Champ magnétique au point donné.
- * @param {number} lat  latitude géodésique (°)
- * @param {number} lon  longitude (°, est positif)
- * @param {number} altKm altitude au-dessus de l'ellipsoïde (km)
- * @param {number} year année décimale
  * @returns {{x:number,y:number,z:number,declination:number}} composantes en nT, déclinaison en °
  */
 export function magneticField(lat, lon, altKm, year) {

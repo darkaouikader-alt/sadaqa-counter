@@ -2,11 +2,12 @@
 
 import { store } from './storage.js';
 import {
-  formatEuro, formatEuroShort, parseEuroToCents, centsToInput, toast, confirmDialog, haptic,
+  formatEuro, formatEuroShort, parseEuroToCents, centsToInput, toast, confirmDialog, haptic, saveFile,
 } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
-const PAGE = 40;
+const PAGE = 5;        // éléments visibles au départ
+const PAGE_MORE = 10;  // éléments ajoutés à chaque « Afficher plus »
 let historyLimit = PAGE;
 
 /* ---------- Calculs ---------- */
@@ -145,7 +146,10 @@ function renderHistory(s) {
   }
   list.replaceChildren(frag);
   $('history-empty').hidden = events.length > 0;
-  $('history-more').hidden = events.length <= historyLimit;
+  const remaining = events.length - historyLimit;
+  $('history-more').hidden = remaining <= 0;
+  $('history-more').textContent = `Afficher plus (${Math.max(remaining, 0)} restant${remaining > 1 ? 's' : ''})`;
+  $('history-less').hidden = historyLimit <= PAGE || events.length <= PAGE;
 }
 
 /* ---------- Actions ---------- */
@@ -191,7 +195,7 @@ function undo() {
   });
 }
 
-async function give() {
+function give() {
   const dlg = $('dlg-give');
   const input = $('give-input');
   const due = computeStats(store.state).due;
@@ -246,30 +250,9 @@ function saveRate() {
 
 /* ---------- Sauvegarde ---------- */
 async function exportBackup() {
-  const json = store.exportJSON();
   const date = new Date().toISOString().slice(0, 10);
-  const name = `sadaqa-sauvegarde-${date}.json`;
-  const file = new File([json], name, { type: 'application/json' });
-  let done = false;
-  // Sur iPhone, la feuille de partage permet « Enregistrer dans Fichiers », AirDrop, mail…
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'Sauvegarde Sadaqa Counter' });
-      done = true;
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-    }
-  }
-  if (!done) {
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  }
+  const done = await saveFile(store.exportJSON(), `sadaqa-sauvegarde-${date}.json`, 'application/json');
+  if (!done) return;
   store.update((s) => { s.lastBackup = Date.now(); });
   toast('Sauvegarde exportée.');
 }
@@ -284,9 +267,10 @@ async function importBackup(file) {
     return;
   }
   const st = computeStats(next);
+  const days = Object.keys(next.prayers).length;
   const ok = await confirmDialog({
     title: 'Remplacer les données ?',
-    text: `La sauvegarde contient ${st.allCount} ${plural(st.allCount, 'gros mot', 'gros mots')} et ${next.donations.length} ${plural(next.donations.length, 'don', 'dons')} (total donné : ${formatEuro(st.given)}). Les données actuelles seront remplacées.`,
+    text: `La sauvegarde contient ${st.allCount} ${plural(st.allCount, 'gros mot', 'gros mots')}, ${next.donations.length} ${plural(next.donations.length, 'don', 'dons')} (total donné : ${formatEuro(st.given)}) et ${days} ${plural(days, 'jour', 'jours')} de prières. Les données actuelles seront remplacées.`,
     ok: 'Importer',
   });
   if (!ok) return;
@@ -296,8 +280,8 @@ async function importBackup(file) {
 
 async function reset() {
   const ok = await confirmDialog({
-    title: 'Remise à zéro',
-    text: "Tout l'historique (gros mots et dons) sera effacé définitivement. Exporte d'abord une sauvegarde si tu veux la garder.",
+    title: 'Remise à zéro du compteur',
+    text: "Les gros mots et les dons seront effacés définitivement. Le suivi des prières est conservé. Exporte d'abord une sauvegarde si tu veux garder l'historique.",
     ok: 'Tout effacer',
     danger: true,
   });
@@ -325,7 +309,12 @@ export function initCounter() {
   $('export-btn').addEventListener('click', exportBackup);
   $('import-btn').addEventListener('click', () => $('import-file').click());
   $('import-file').addEventListener('change', (e) => { importBackup(e.target.files[0]); e.target.value = ''; });
-  $('history-more').addEventListener('click', () => { historyLimit += PAGE * 2; render(store.state); });
+  $('history-more').addEventListener('click', () => { historyLimit += PAGE_MORE; render(store.state); });
+  $('history-less').addEventListener('click', () => {
+    historyLimit = PAGE;
+    render(store.state);
+    $('hist-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   const rate = $('rate-input');
   rate.addEventListener('change', saveRate);

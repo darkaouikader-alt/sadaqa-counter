@@ -6,7 +6,7 @@ import {
   qiblaBearing, distanceKm, directionText, angleDiff, normalize360, parseDecimal, isValidCoords,
 } from './qibla-math.js';
 import { magneticDeclination } from './geomag.js';
-import { CITIES, searchCities } from './cities.js';
+import { searchCities, nearestCityName } from './cities.js';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -20,7 +20,7 @@ const q = {
   visible: false,
   sensorWanted: false,     // l'utilisateur a activé la boussole
   listening: false,
-  source: null,            // 'ios' | 'absolute' | 'relative'
+  source: null,            // 'ios' | 'absolute'
   lastEventAt: 0,
   sx: 0, cy: 1,            // vecteur lissé (sin, cos) du cap vrai
   hasHeading: false,
@@ -47,14 +47,7 @@ function setLocation(loc) {
   updateLocationInfo();
 }
 
-function nearestCity(lat, lon) {
-  let best = null;
-  for (const c of CITIES) {
-    const d = distanceKm(lat, lon, c[2], c[3]);
-    if (!best || d < best.d) best = { c, d };
-  }
-  return best && best.d < 25 ? best.c[0] : null;
-}
+const nearestCity = (lat, lon) => nearestCityName(lat, lon, distanceKm);
 
 function locate() {
   if (!window.isSecureContext) {
@@ -222,11 +215,11 @@ function pushHeading(magnetic) {
   updateCalibration();
 }
 
-function setTrueHeading(h, instant = false) {
+function setTrueHeading(h) {
   const rad = (h * Math.PI) / 180;
-  if (!q.hasHeading || instant) {
+  if (!q.hasHeading) {
     q.sx = Math.sin(rad); q.cy = Math.cos(rad);
-    if (!q.hasHeading) q.display = h;
+    q.display = h;
     q.hasHeading = true;
   } else {
     // Lissage sur le cercle (pas de saut entre 359° et 0°)
@@ -479,7 +472,6 @@ export function initQibla() {
 
   store.subscribe(() => updateLocationInfo());
   updateLocationInfo();
-  updateGuidance(0);
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) return;

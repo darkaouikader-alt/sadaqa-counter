@@ -1,73 +1,77 @@
 # Sadaqa Counter · صدقة
 
-Web app pour iPhone, installable depuis Safari sur l'écran d'accueil, avec deux onglets :
+Web app pour iPhone, installable depuis Safari sur l'écran d'accueil, avec trois onglets :
 
 1. **Compteur** : un tap par gros mot, et chaque gros mot ajoute un montant réglable (1 € par défaut) à la sadaqa à donner.
-2. **Qibla** : une boussole qui indique la direction de la Kaaba.
+2. **Prières** : les 5 prières du jour à cocher, un calendrier mensuel, des statistiques et des rappels.
+3. **Qibla** : une boussole qui indique la direction de la Kaaba.
 
 L'app est 100 % gratuite et sans compte Apple. Elle fonctionne hors ligne, sans serveur, sans traceur et sans aucune ressource externe : les données restent sur le téléphone.
 
-➡️ **Installation : voir [INSTALLATION.md](INSTALLATION.md).**
+➡️ **Installation et mises à jour : voir [INSTALLATION.md](INSTALLATION.md).**
 
-| Compteur | Qibla (alignée) | Calibration | Mode démo |
-|---|---|---|---|
-| ![](docs/captures/1-compteur.png) | ![](docs/captures/2-qibla-alignee.png) | ![](docs/captures/3-qibla-calibration.png) | ![](docs/captures/4-qibla-demo-jakarta.png) |
+| Compteur | Prières | Qibla |
+|---|---|---|
+| ![](docs/captures/1-compteur.png) | ![](docs/captures/2-prieres.png) | ![](docs/captures/3-qibla-alignee.png) |
 
 ## Fonctionnalités
 
 **Compteur**
-- Gros bouton doré avec animation (anneau, « +1 € » flottant, rotation de l'étoile) et retour haptique sur iOS 18+ grâce à l'astuce `<input type="checkbox" switch>` (sans effet sur les versions plus anciennes).
-- Montant dû, gros mots en attente, bouton **Annuler** (avec « Rétablir »), bouton **J'ai donné** (un montant supérieur au dû est compté comme don d'avance).
-- Statistiques jour / semaine (du lundi au dimanche) / mois, total donné, historique horodaté groupé par jour. Un don saisi par erreur peut être supprimé.
-- Montant par gros mot réglable. Chaque tap garde le tarif en vigueur au moment du tap.
-- Export / import d'une sauvegarde JSON (feuille de partage iOS → « Enregistrer dans Fichiers »), et remise à zéro avec confirmation.
-- `localStorage` + `navigator.storage.persist()`. Les montants sont stockés en centimes, en nombres entiers.
+- Gros bouton doré animé, avec retour haptique sur iOS 18+ grâce à l'astuce `<input type="checkbox" switch>`.
+- Montant dû, bouton **Annuler** (avec « Rétablir »), bouton **J'ai donné**, statistiques jour / semaine / mois et total donné.
+- Historique horodaté : les 5 derniers éléments, puis **Afficher plus** / **Réduire**.
+- Montant par gros mot réglable, export / import JSON et remise à zéro du compteur (le suivi des prières est conservé).
+
+**Prières**
+- Horaires calculés sur le téléphone à partir de ta position (méthodes UOIF 12°, France 15° et 18°, Ligue islamique mondiale, ISNA, Égypte, Umm al-Qura, Maroc, Algérie ; Asr standard ou hanafite). Ils sont vérifiés à la minute près contre la bibliothèque de référence `adhan`.
+- **Horaires de ta mosquée** : un décalage en minutes ou une heure fixe par prière, pour coller à ce qu'affiche Mawaqit.
+- Journée à cocher, avec la prière en cours mise en avant et la prochaine prière accompagnée de son compte à rebours.
+- Date hégirienne (calendrier Umm al-Qura) et heure du lever du soleil (fin de Fajr).
+- Calendrier mensuel coloré selon le nombre de prières faites. Toucher un jour passé permet de le corriger.
+- Statistiques : taux sur 7 et 30 jours, série de jours complets, meilleure série, taux par prière et prière à renforcer. Seuls les jours à partir du début du suivi comptent, et les prières pas encore passées ne pénalisent pas.
+- **Rappels** : export de 30 jours d'événements vers le Calendrier de l'iPhone (fichier `.ics` avec alerte réglable). Ce sont alors de vraies notifications iOS, même app fermée et hors ligne. Les exports suivants reprennent là où le précédent s'arrête, sans doublon. Un bandeau s'affiche aussi dans l'app à l'heure de la prière.
 
 **Qibla**
-- Position GPS, ou ville choisie dans une liste intégrée (environ 110 villes, hors ligne), ou coordonnées saisies.
-- Direction orthodromique vers la Kaaba (21,4225° N, 39,8262° E) : angle, direction en toutes lettres, distance.
-- iOS : `DeviceOrientationEvent.requestPermission()` au tap, puis `webkitCompassHeading`. Autres navigateurs : `deviceorientationabsolute`.
-- **Correction du nord magnétique** par une implémentation locale du **WMM2025** (`js/geomag.js`, coefficients NOAA/BGS du domaine public). Résultats identiques à 0,0001° près à une implémentation de référence. La marge d'erreur estimée (modèle + précision du capteur) est affichée.
-- Cadran lissé (moyenne sur le cercle, sans saut entre 359° et 0°), repère Kaaba doré, halo et vibration quand on est aligné à ±5°.
-- Gestion des cas : permission refusée, capteur absent, calibration (« fais un 8 »), HTTPS manquant, modèle magnétique expiré.
-- Mode démo avec un curseur de direction, pour tester sur ordinateur.
+- Position GPS, ville choisie dans une liste intégrée (environ 110 villes, hors ligne) ou coordonnées saisies. Cette position sert aussi aux horaires de prière.
+- Direction orthodromique vers la Kaaba, distance, et correction du nord magnétique par un modèle **WMM2025** local.
+- Cadran lissé, halo à ±5°, gestion des refus, de la calibration (« fais un 8 ») et un mode démo.
 
-**Rappel religieux** : un seul, sourcé. *« Une aumône ne diminue en rien les biens »* (Sahîh Muslim, n° 2588). Il se trouve dans `index.html` (bloc commenté `Rappel sourcé`) et se supprime facilement.
+**Rappel religieux** : un seul, sourcé. *« Une aumône ne diminue en rien les biens »* (Sahîh Muslim, n° 2588). Il se trouve dans `index.html` (bloc commenté) et se supprime facilement.
+
+## Pourquoi pas de lien direct avec Mawaqit ?
+Mawaqit ne propose pas d'API publique, et une web app hébergée sur GitHub Pages ne peut pas lire mawaqit.net : le navigateur le bloque (CORS). Il faudrait un serveur intermédiaire, ce qui va contre le principe « aucun backend ». L'app calcule donc les horaires elle-même, et tu ajustes chaque prière une fois pour coller à ta mosquée.
 
 ## Arborescence
 
 ```
-index.html              coquille de l'app, onglets, dialogues
+index.html              coquille de l'app, 3 onglets, dialogues
 styles.css              thème : toute la palette est en variables CSS dans :root
-manifest.webmanifest    PWA (display: standalone, couleurs, icônes)
+manifest.webmanifest    PWA
 sw.js                   service worker hors ligne — CACHE_VERSION à incrémenter
-js/app.js               onglets, stockage persistant, enregistrement du service worker
-js/storage.js           état local, validation, export/import
+js/app.js               onglets, stockage persistant, service worker
+js/storage.js           état local, validation, export/import (schéma 2, compatible v1)
+js/ui.js                toast, confirmation, format €, retour haptique, fichiers
 js/counter.js           onglet Compteur
-js/ui.js                toast, confirmation, format €, retour haptique
-js/qibla.js             onglet Qibla (capteurs, boussole, position, démo)
-js/qibla-math.js        fonctions pures : relèvement, distance, direction en texte
-js/geomag.js            modèle magnétique WMM (déclinaison)
-js/wmm2025.js           coefficients WMM2025 (valides 2025–2030)
-js/cities.js            villes intégrées + recherche sans accents
-fonts/                  Amiri Bold (licence SIL OFL 1.1, voir fonts/OFL.txt)
-icons/                  icon.svg (source) + PNG 180 / 192 / 512 / 512 maskable
+js/prayers.js           onglet Prières (interface)
+js/prayer-times.js      fonctions pures : horaires, statistiques, export .ics
+js/qibla.js             onglet Qibla (interface)
+js/qibla-math.js        fonctions pures : direction, distance
+js/geomag.js, wmm2025.js  déclinaison magnétique (WMM2025)
+js/cities.js            villes intégrées + recherche
+fonts/                  Amiri Bold (SIL OFL 1.1)
+icons/                  icon.svg + PNG 180 / 192 / 512 / maskable
 tools/make-icons.mjs    génère les PNG à partir du SVG
 tools/e2e.mjs           test de bout en bout en émulation iPhone (Playwright)
-tests/qibla.test.mjs    tests unitaires Qibla + WMM (Paris, Londres, New York, Jakarta)
+tests/                  tests unitaires (Qibla, WMM, prières)
 ```
-
-Aucun framework ni étape de build : les fichiers sont publiés tels quels.
 
 ## Développement
 
-Pour tester en local, sur l'ordinateur (un serveur est nécessaire, car les modules ES ne marchent pas en `file://`) :
+Pour tester en local :
 
 ```bash
 npx http-server -p 8080 -c-1 .
 ```
-
-Puis ouvre <http://localhost:8080>. `localhost` est considéré comme sécurisé : le service worker fonctionne. Utilise le **mode démo** de l'onglet Qibla.
 
 Tests unitaires (Node 20+, aucune dépendance) :
 
@@ -75,7 +79,7 @@ Tests unitaires (Node 20+, aucune dépendance) :
 npm test
 ```
 
-Test de bout en bout et captures (optionnel) :
+Test de bout en bout (optionnel) :
 
 ```bash
 npm install --no-save playwright && npx playwright install chromium
@@ -85,23 +89,15 @@ npm install --no-save playwright && npx playwright install chromium
 node tools/e2e.mjs
 ```
 
-Régénérer les icônes après avoir modifié `icons/icon.svg` :
-
-```bash
-node tools/make-icons.mjs
-```
-
 **Après toute modification publiée : incrémente `CACHE_VERSION` dans `sw.js`.**
 
-## Précision et limites
-
-- La Qibla est calculée sur une sphère. L'écart avec un calcul sur l'ellipsoïde reste inférieur à 0,2°, très en dessous de la précision d'une boussole de téléphone (souvent ±5 à ±15°).
-- Le WMM2025 est valable jusqu'à fin 2029. Après, l'app le signale et la marge d'erreur augmente. Il suffira de remplacer `js/wmm2025.js` par les coefficients WMM2030.
-- Sur Android, l'orientation absolue est elle aussi supposée magnétique et reçoit la même correction.
-- Le retour haptique et la boussole n'ont été testés qu'en émulation (Chromium, profil iPhone 13). Fais un essai sur ton iPhone.
+## Limites connues
+- Les horaires calculés peuvent différer de quelques minutes de ceux de ta mosquée : utilise les ajustements.
+- Si tu changes de méthode ou d'ajustements, les événements déjà exportés dans le Calendrier gardent les anciennes heures. Supprime-les, puis touche « Recommencer à partir d'aujourd'hui ».
+- La date hégirienne suit le calendrier Umm al-Qura, et peut différer d'un jour de l'observation locale de la lune.
+- Le retour haptique, la boussole et l'import dans le Calendrier n'ont été testés qu'en émulation : fais un essai sur ton iPhone.
 
 ## Licences
-
 - Code : à toi.
 - Police Amiri : SIL Open Font License 1.1 (`fonts/OFL.txt`).
 - Coefficients WMM : NOAA NCEI / British Geological Survey, domaine public.
