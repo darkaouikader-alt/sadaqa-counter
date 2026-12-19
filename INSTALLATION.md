@@ -69,13 +69,13 @@ Une web app ne peut pas programmer elle-même une notification à heure fixe. L'
 
 1. Remplace les fichiers sur GitHub : dans le dépôt, **Add file → Upload files**, puis glisse **tout le contenu** du nouveau dossier, exactement comme à l'étape 1.5. Les fichiers existants sont remplacés.
 2. Clique sur **Commit changes**, puis attends 2 minutes.
-3. Vérifie sur GitHub que `sw.js` contient bien la nouvelle version (ligne 5, par exemple `'v3'`).
+3. Vérifie sur GitHub que `sw.js` contient bien la nouvelle version (ligne 5, par exemple `'v4'`).
 4. Sur l'iPhone, ouvre l'app avec Internet, ferme-la complètement, puis rouvre-la. Touche **Recharger** si le message « Nouvelle version installée » apparaît.
 5. En bas de l'onglet Compteur, la ligne **« Version de l'app »** doit afficher la nouvelle version.
 
 Tes données (gros mots, dons, prières) ne sont **pas** effacées par une mise à jour.
 
-**Si tu modifies toi-même le code :** incrémente `CACHE_VERSION` dans `sw.js` (`'v3'` → `'v4'`…). Sinon, l'iPhone garde l'ancienne version en cache.
+**Si tu modifies toi-même le code :** incrémente `CACHE_VERSION` dans `sw.js` (`'v4'` → `'v5'`…). Sinon, l'iPhone garde l'ancienne version en cache.
 
 ## 8. Sauvegarder son historique
 

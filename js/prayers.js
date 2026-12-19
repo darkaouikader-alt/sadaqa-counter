@@ -2,6 +2,7 @@
 
 import { store } from './storage.js';
 import { toast, haptic, goToTab, confirmDialog } from './ui.js';
+import { addMissedDay } from './qada.js';
 import {
   PRAYERS, METHODS, prayerTimesForDate, prayerStats, dayKey, keyToDate, addDays, countMask, buildIcs,
 } from './prayer-times.js';
@@ -23,6 +24,7 @@ const ui = {
   visible: false,
   month: null,          // 1er jour du mois affiché
   dialogKey: null,      // jour ouvert dans la fenêtre d'édition
+  dayAdded: null,       // jour dont les oublis viennent d'être ajoutés aux rattrapages
   tick: 0,
   reminderTimer: 0,
   notified: new Set(),  // rappels déjà montrés ('AAAA-MM-JJ-fajr')
@@ -182,6 +184,16 @@ function renderDayDialog() {
   const t = timesFor(new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12));
   const now = new Date();
   $('day-list').replaceChildren(...PRAYERS.map((p, i) => prayerRow(p, i, maskOf(key), t, key, key === dayKey(now) ? now : addDays(date, 2), false)));
+  // Jour passé : proposer d'ajouter les prières non faites aux rattrapages
+  const missed = key < dayKey(now) ? PRAYERS.map((_, i) => i).filter((i) => !(maskOf(key) & (1 << i))) : [];
+  const btn = $('day-to-qada');
+  btn.hidden = !missed.length || ui.dayAdded === key;
+  btn.textContent = `Ajouter ${missed.length === 1 ? 'la prière non faite' : `les ${missed.length} prières non faites`} aux rattrapages`;
+  btn.onclick = () => {
+    addMissedDay(missed, shortDateFmt.format(date));
+    ui.dayAdded = key;
+    btn.hidden = true;
+  };
 }
 
 /* ---------- Statistiques ---------- */
@@ -329,7 +341,7 @@ export function initPrayers() {
 
   $('cal-prev').addEventListener('click', () => { ui.month = new Date(ui.month.getFullYear(), ui.month.getMonth() - 1, 1); render(); });
   $('cal-next').addEventListener('click', () => { ui.month = new Date(ui.month.getFullYear(), ui.month.getMonth() + 1, 1); render(); });
-  $('dlg-day').addEventListener('close', () => { ui.dialogKey = null; });
+  $('dlg-day').addEventListener('close', () => { ui.dialogKey = null; ui.dayAdded = null; });
   $('pr-noloc-btn').addEventListener('click', () => goToTab('qibla', 'loc-title'));
 
   $('pr-method').addEventListener('change', (e) => store.update((s) => { s.prayerSettings.method = e.target.value; }));

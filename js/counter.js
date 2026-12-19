@@ -268,9 +268,10 @@ async function importBackup(file) {
   }
   const st = computeStats(next);
   const days = Object.keys(next.prayers).length;
+  const qd = next.qada.owed.reduce((a, b) => a + b, 0);
   const ok = await confirmDialog({
     title: 'Remplacer les données ?',
-    text: `La sauvegarde contient ${st.allCount} ${plural(st.allCount, 'gros mot', 'gros mots')}, ${next.donations.length} ${plural(next.donations.length, 'don', 'dons')} (total donné : ${formatEuro(st.given)}) et ${days} ${plural(days, 'jour', 'jours')} de prières. Les données actuelles seront remplacées.`,
+    text: `La sauvegarde contient ${st.allCount} ${plural(st.allCount, 'gros mot', 'gros mots')}, ${next.donations.length} ${plural(next.donations.length, 'don', 'dons')} (total donné : ${formatEuro(st.given)}), ${days} ${plural(days, 'jour', 'jours')} de prières et ${qd} ${plural(qd, 'prière', 'prières')} à rattraper. Les données actuelles seront remplacées.`,
     ok: 'Importer',
   });
   if (!ok) return;
@@ -281,7 +282,7 @@ async function importBackup(file) {
 async function reset() {
   const ok = await confirmDialog({
     title: 'Remise à zéro du compteur',
-    text: "Les gros mots et les dons seront effacés définitivement. Le suivi des prières est conservé. Exporte d'abord une sauvegarde si tu veux garder l'historique.",
+    text: "Les gros mots et les dons seront effacés définitivement. Le suivi des prières et les rattrapages sont conservés. Exporte d'abord une sauvegarde si tu veux garder l'historique.",
     ok: 'Tout effacer',
     danger: true,
   });

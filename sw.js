@@ -2,7 +2,7 @@
 //
 // ➜ APRÈS CHAQUE MODIFICATION DE L'APP, INCRÉMENTE CACHE_VERSION (v1 → v2 → v3…)
 //   C'est ce qui force l'iPhone à télécharger les nouveaux fichiers.
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 
 const CACHE_NAME = `sadaqa-counter-${CACHE_VERSION}`;
 const ASSETS = [
@@ -16,6 +16,8 @@ const ASSETS = [
   './js/counter.js',
   './js/prayers.js',
   './js/prayer-times.js',
+  './js/qada.js',
+  './js/qada-core.js',
   './js/qibla.js',
   './js/qibla-math.js',
   './js/geomag.js',

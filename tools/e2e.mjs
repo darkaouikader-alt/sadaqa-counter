@@ -165,7 +165,6 @@ await expectText('#pr-adjust .adj-row:nth-child(5) small', '18:13 → 18:15');
 await expectText('#pr-adjust .adj-row:nth-child(2) small', '12:47 → 13:30');
 step('ajustements mosquée (décalage + heure fixe) OK');
 await snap('2-prieres.png');
-await snap('2b-prieres-page-entiere.png', { fullPage: true });
 // Export calendrier
 const [ics] = await Promise.all([page.waitForEvent('download'), page.click('#pr-ics')]);
 const icsText = await readFile(await ics.path(), 'utf8');
@@ -173,6 +172,46 @@ assert.equal((icsText.match(/BEGIN:VEVENT/g) || []).length, 150);
 assert.match(icsText, /DTSTART:20261218T171500Z/); // Icha ajustée à 18:15 heure de Paris = 17:15 UTC
 assert.match(icsText, /DTSTART:20261218T123000Z/); // Dhuhr fixé à 13:30 = 12:30 UTC
 step('export .ics OK (' + ics.suggestedFilename() + ', 150 événements) — ' + await page.textContent('#pr-ics-info'));
+
+// --- Rattrapage ---
+// Jour passé sans prière cochée → ajout aux rattrapages depuis le calendrier
+await page.click('#cal-grid .cal-day:text-is("14")');
+await expectText('#day-to-qada', 'les 5 prières non faites');
+await page.click('#day-to-qada');
+assert.ok(await page.$eval('#day-to-qada', (b) => b.hidden));
+await page.click('#dlg-day button[value="ok"]');
+await page.tap('#tabbtn-qada');
+await expectText('#qd-total', '5');
+// Ajout de 2 mois
+await page.fill('#qd-add-n', '2');
+await page.selectOption('#qd-add-unit', 'months');
+await expectText('#qd-add-preview', '+60 de chaque prière, soit 300 au total');
+await page.click('#qd-add-btn');
+await expectText('#qd-total', '305');
+// Rattraper un Fajr, annuler, puis le refaire
+await page.click('#qd-list li:nth-child(1) .qdone');
+await expectText('#qd-total', '304');
+await expectText('#qd-line', "1 rattrapée (1 aujourd'hui)");
+await page.click('#toast-action');
+await expectText('#qd-total', '305');
+await page.click('#qd-list li:nth-child(1) .qdone');
+await page.click('#qd-list li:nth-child(1) .qdone');
+await expectText('#qd-list li:nth-child(1) small', '2 rattrapées');
+await expectText('#qd-list li:nth-child(1) .qc', '59');
+// + un Dhuhr, correction d'Icha à 100
+await page.click('#qd-list li:nth-child(2) .qplus');
+await expectText('#qd-list li:nth-child(2) .qc', '62');
+await page.click('#qd-list li:nth-child(5) .qc');
+await page.fill('#qd-set-input', '100');
+await page.click('#dlg-qada-set button[value="ok"]');
+await expectText('#qd-total', '343');
+// Planning du séjour : 10 jours
+await page.fill('#qd-stay', '10');
+await page.$eval('#qd-stay', (el) => el.dispatchEvent(new Event('change')));
+await expectText('#qd-plan', '35 prières par jour');
+await expectText('#qd-history', 'Icha corrigé à 100');
+step('rattrapage : ajout depuis le calendrier, ajout en mois, rattrapée + annuler, correction, planning OK');
+await snap('4-rattrapage.png');
 
 // --- Rappel dans l'app à l'heure de Maghrib ---
 await page.clock.setFixedTime(new Date('2026-12-18T16:56:00+01:00'));
@@ -188,10 +227,12 @@ await page.waitForSelector('#tap-btn');
 await expectText('#due-amount', '3,50 €');
 await page.tap('#tabbtn-prayers');
 await expectText('#pr-today-count', '2/5');
+await page.tap('#tabbtn-qada');
+await expectText('#qd-total', '343');
 await page.tap('#tabbtn-qibla');
 await page.waitForFunction(() => document.getElementById('q-angle').textContent.includes('119'));
 const fontOk = await page.evaluate(() => document.fonts.check('700 34px Amiri', 'صدقة'));
-step('hors ligne : rechargement, compteur, prières et Qibla OK ; police Amiri chargée : ' + fontOk);
+step('hors ligne : rechargement, compteur, prières, rattrapage et Qibla OK ; police Amiri chargée : ' + fontOk);
 
 assert.deepEqual(errors, [], 'aucune erreur JS');
 console.log('\n✅ Tous les tests e2e sont passés. Captures : docs/captures/');

@@ -1,18 +1,19 @@
 # Sadaqa Counter · صدقة
 
-Web app pour iPhone, installable depuis Safari sur l'écran d'accueil, avec trois onglets :
+Web app pour iPhone, installable depuis Safari sur l'écran d'accueil, avec quatre onglets :
 
 1. **Compteur** : un tap par gros mot, et chaque gros mot ajoute un montant réglable (1 € par défaut) à la sadaqa à donner.
 2. **Prières** : les 5 prières du jour à cocher, un calendrier mensuel, des statistiques et des rappels.
-3. **Qibla** : une boussole qui indique la direction de la Kaaba.
+3. **Rattrapage** : le compteur des prières à rattraper, pour chacune des 5 prières.
+4. **Qibla** : une boussole qui indique la direction de la Kaaba.
 
 L'app est 100 % gratuite et sans compte Apple. Elle fonctionne hors ligne, sans serveur, sans traceur et sans aucune ressource externe : les données restent sur le téléphone.
 
 ➡️ **Installation et mises à jour : voir [INSTALLATION.md](INSTALLATION.md).**
 
-| Compteur | Prières | Qibla |
-|---|---|---|
-| ![](docs/captures/1-compteur.png) | ![](docs/captures/2-prieres.png) | ![](docs/captures/3-qibla-alignee.png) |
+| Compteur | Prières | Rattrapage | Qibla |
+|---|---|---|---|
+| ![](docs/captures/1-compteur.png) | ![](docs/captures/2-prieres.png) | ![](docs/captures/4-rattrapage.png) | ![](docs/captures/3-qibla-alignee.png) |
 
 ## Fonctionnalités
 
@@ -30,6 +31,13 @@ L'app est 100 % gratuite et sans compte Apple. Elle fonctionne hors ligne, sans 
 - Calendrier mensuel coloré selon le nombre de prières faites. Toucher un jour passé permet de le corriger.
 - Statistiques : taux sur 7 et 30 jours, série de jours complets, meilleure série, taux par prière et prière à renforcer. Seuls les jours à partir du début du suivi comptent, et les prières pas encore passées ne pénalisent pas.
 - **Rappels** : export de 30 jours d'événements vers le Calendrier de l'iPhone (fichier `.ics` avec alerte réglable). Ce sont alors de vraies notifications iOS, même app fermée et hors ligne. Les exports suivants reprennent là où le précédent s'arrête, sans doublon. Un bandeau s'affiche aussi dans l'app à l'heure de la prière.
+
+**Rattrapage**
+- Un compteur par prière (Fajr, Dhuhr, Asr, Maghrib, Icha) : **✓ Rattrapée** retire une prière à rattraper, **+** en ajoute une, et toucher le nombre permet de le corriger.
+- Ajout en une fois de jours, semaines, mois (30 jours) ou années (365 jours) manqués : le même nombre est ajouté aux 5 prières.
+- Depuis le calendrier de l'onglet Prières, un jour passé peut envoyer ses prières non cochées vers les rattrapages.
+- Total restant, total rattrapé, progression et planning du séjour (par exemple à La Mecque) : combien en rattraper par jour pour tout finir.
+- Chaque action peut être annulée, et les derniers mouvements sont affichés.
 
 **Qibla**
 - Position GPS, ville choisie dans une liste intégrée (environ 110 villes, hors ligne) ou coordonnées saisies. Cette position sert aussi aux horaires de prière.
@@ -54,6 +62,8 @@ js/ui.js                toast, confirmation, format €, retour haptique, fichie
 js/counter.js           onglet Compteur
 js/prayers.js           onglet Prières (interface)
 js/prayer-times.js      fonctions pures : horaires, statistiques, export .ics
+js/qada.js              onglet Rattrapage (interface)
+js/qada-core.js         fonctions pures : prières à rattraper, planning
 js/qibla.js             onglet Qibla (interface)
 js/qibla-math.js        fonctions pures : direction, distance
 js/geomag.js, wmm2025.js  déclinaison magnétique (WMM2025)
@@ -62,7 +72,7 @@ fonts/                  Amiri Bold (SIL OFL 1.1)
 icons/                  icon.svg + PNG 180 / 192 / 512 / maskable
 tools/make-icons.mjs    génère les PNG à partir du SVG
 tools/e2e.mjs           test de bout en bout en émulation iPhone (Playwright)
-tests/                  tests unitaires (Qibla, WMM, prières)
+tests/                  tests unitaires (Qibla, WMM, prières, rattrapage)
 ```
 
 ## Développement

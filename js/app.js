@@ -3,11 +3,12 @@
 import { store } from './storage.js';
 import { initCounter } from './counter.js';
 import { initPrayers } from './prayers.js';
+import { initQada } from './qada.js';
 import { initQibla } from './qibla.js';
 import { toast } from './ui.js';
 
 initCounter();
-const panels = { prayers: initPrayers(), qibla: initQibla() };
+const panels = { prayers: initPrayers(), qada: initQada(), qibla: initQibla() };
 
 /* ---------- Onglets (l'app s'ouvre toujours sur le Compteur) ---------- */
 const tabs = [...document.querySelectorAll('[role="tab"]')];

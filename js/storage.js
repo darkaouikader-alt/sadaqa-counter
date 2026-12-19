@@ -1,8 +1,10 @@
 // Stockage local : tout reste sur le téléphone (localStorage), rien n'est envoyé.
 // Les montants sont stockés en centimes (entiers) pour éviter les erreurs d'arrondi.
 
+import { freshQada, cleanQada } from './qada-core.js';
+
 const KEY = 'sadaqa-counter:v1';
-const SCHEMA = 2;           // 2 = ajout du suivi des prières (les sauvegardes v1 restent importables)
+const SCHEMA = 3;           // 2 = suivi des prières, 3 = prières à rattraper (les anciennes sauvegardes restent importables)
 const APP_ID = 'sadaqa-counter';
 const METHOD_KEYS = ['uoif', 'france15', 'france18', 'mwl', 'isna', 'egypt', 'makkah', 'morocco', 'algeria'];
 
@@ -24,6 +26,7 @@ const fresh = () => ({
   donations: [],   // [{ t: horodatage ms, c: centimes }]
   prayers: {},     // { 'AAAA-MM-JJ': masque 5 bits (Fajr=1, Dhuhr=2, Asr=4, Maghrib=8, Icha=16) }
   prayerSettings: defaultPrayerSettings(),
+  qada: freshQada(),  // prières à rattraper
   location: null,  // { lat, lon, label, source, t }
   lastBackup: null,
   createdAt: Date.now(),
@@ -77,6 +80,7 @@ export function normalize(raw) {
   s.donations = cleanEntries(data.donations);
   s.prayers = cleanPrayers(data.prayers);
   s.prayerSettings = cleanPrayerSettings(data.prayerSettings);
+  s.qada = cleanQada(data.qada);
   const loc = data.location;
   if (loc && Number.isFinite(loc.lat) && Number.isFinite(loc.lon) && Math.abs(loc.lat) <= 90 && Math.abs(loc.lon) <= 180) {
     s.location = { lat: loc.lat, lon: loc.lon, label: String(loc.label ?? '').slice(0, 80), source: String(loc.source ?? 'manual'), t: loc.t ?? Date.now() };
@@ -136,7 +140,7 @@ export const store = {
 
   replace(newState) { state = newState; commit(); },
 
-  /** Remise à zéro du compteur (gros mots et dons). Les prières et réglages sont conservés. */
+  /** Remise à zéro du compteur (gros mots et dons). Les prières, rattrapages et réglages sont conservés. */
   reset() {
     state.taps = [];
     state.donations = [];

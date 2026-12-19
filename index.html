@@ -241,7 +241,49 @@
         </section>
       </section>
 
-      <!-- ===================== Onglet 3 : Qibla ===================== -->
+      <!-- ===================== Onglet 3 : Rattrapage (prières à rattraper) ===================== -->
+      <section id="tab-qada" class="tab" role="tabpanel" aria-labelledby="tabbtn-qada" hidden>
+        <div class="summary">
+          <div class="summary-label">Prières à rattraper · <span class="ar" lang="ar">قضاء</span></div>
+          <div class="amount" id="qd-total" aria-live="polite">0</div>
+          <div class="count-line" id="qd-line">Aucune prière à rattraper</div>
+          <div class="qd-progress" id="qd-progress" hidden><span class="bt"><span class="bf" id="qd-progress-bar"></span></span><span class="small muted" id="qd-progress-text"></span></div>
+        </div>
+
+        <section class="card" aria-labelledby="qd-list-title">
+          <h2 id="qd-list-title">Par prière</h2>
+          <p class="small muted" style="margin-top:0">Touche <strong>Rattrapée</strong> après chaque prière rattrapée. <strong>+</strong> en ajoute une à rattraper. Touche le nombre pour le corriger.</p>
+          <ul class="qd-list" id="qd-list"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="qd-add-title">
+          <h2 id="qd-add-title">Ajouter des prières manquées</h2>
+          <p class="small muted" style="margin-top:0">Ajoute le même nombre à chacune des 5 prières. Par exemple 2 mois → 60 Fajr, 60 Dhuhr, 60 Asr, 60 Maghrib, 60 Icha.</p>
+          <div class="qd-add">
+            <input class="input" id="qd-add-n" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Nombre" aria-label="Nombre">
+            <select class="input" id="qd-add-unit" aria-label="Unité"></select>
+          </div>
+          <p class="small" id="qd-add-preview" style="min-height:1.4em"></p>
+          <button class="btn btn-primary btn-block" id="qd-add-btn" type="button" disabled>Ajouter</button>
+        </section>
+
+        <section class="card" aria-labelledby="qd-plan-title">
+          <h2 id="qd-plan-title">Planifier mon séjour</h2>
+          <div class="field">
+            <label for="qd-stay">Nombre de jours sur place (ex. La Mecque)</label>
+            <input class="input" id="qd-stay" type="number" inputmode="numeric" min="1" max="3650" step="1" placeholder="ex. 10">
+          </div>
+          <p id="qd-plan" class="qd-plan"></p>
+        </section>
+
+        <section class="card" aria-labelledby="qd-hist-title">
+          <h2 id="qd-hist-title">Derniers mouvements</h2>
+          <ul class="history" id="qd-history"></ul>
+          <button class="btn btn-small btn-danger" id="qd-reset" type="button" style="margin-top:14px">Remise à zéro des rattrapages…</button>
+        </section>
+      </section>
+
+      <!-- ===================== Onglet 4 : Qibla ===================== -->
       <section id="tab-qibla" class="tab" role="tabpanel" aria-labelledby="tabbtn-qibla" hidden>
         <div class="qibla-head">
           <div class="summary-label">Direction de la Qibla · <span class="ar" lang="ar">القبلة</span></div>
@@ -351,6 +393,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10z"/><path d="M12 3V1.5"/><path d="M9.5 21v-4.5a2.5 2.5 0 0 1 5 0V21"/><path d="M2.5 21h19"/></svg>
           Prières
         </button>
+        <button type="button" role="tab" id="tabbtn-qada" aria-controls="tab-qada" aria-selected="false" data-tab="qada">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v5h5"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>
+          Rattrapage
+        </button>
         <button type="button" role="tab" id="tabbtn-qibla" aria-controls="tab-qibla" aria-selected="false" data-tab="qibla">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 4.5 14.5 12 12 19.5 9.5 12z"/><path d="M12 4.5 14.5 12h-5z" fill="currentColor"/></svg>
           Qibla
@@ -379,8 +425,21 @@
     <form method="dialog">
       <h3 id="day-title">Jour</h3>
       <ul class="pr-list" id="day-list"></ul>
+      <button class="btn btn-small btn-block" id="day-to-qada" type="button" style="margin-top:12px" hidden></button>
       <div class="row" style="margin-top:14px">
         <button class="btn btn-primary" value="ok" type="submit">Terminé</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlg-qada-set">
+    <form method="dialog">
+      <h3 id="qd-set-title">Corriger</h3>
+      <p>Nombre restant à rattraper :</p>
+      <div class="field"><input class="input" id="qd-set-input" type="number" inputmode="numeric" min="0" max="200000" step="1" aria-label="Nombre restant"></div>
+      <div class="row">
+        <button class="btn" value="cancel" formnovalidate type="submit">Annuler</button>
+        <button class="btn btn-primary" value="ok" type="submit">Enregistrer</button>
       </div>
     </form>
   </dialog>

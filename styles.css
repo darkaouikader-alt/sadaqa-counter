@@ -626,3 +626,33 @@ input[type='range'] { width: 100%; accent-color: var(--gold); height: 36px; }
 @media (min-height: 800px) {
   .tap-zone { margin-top: 26px; }
 }
+
+/* ---------- Onglet Rattrapage ---------- */
+.qd-progress { display: grid; gap: 6px; justify-items: center; margin: 12px auto 4px; max-width: 320px; }
+.qd-progress .bt { width: 100%; height: 10px; border-radius: 999px; background: rgba(247, 241, 225, 0.08); overflow: hidden; }
+.qd-progress .bf { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--gold-gradient); transition: width 0.4s ease; }
+.qd-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.qd-row {
+  display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 14px;
+  background: rgba(247, 241, 225, 0.04); border: 1px solid var(--line);
+}
+.qd-row .qn { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.qd-row .qn strong { font-size: 16px; }
+.qd-row .qn .ar { font-family: var(--font-calli); color: var(--gold-light); font-size: 15px; }
+.qd-row .qn small { color: var(--emerald-light); font-size: 12px; }
+.qd-row .qc {
+  min-width: 56px; height: 40px; padding: 0 8px; border-radius: 10px;
+  border: 1px dashed rgba(230, 199, 106, 0.35); background: none;
+  color: var(--cream); font-family: var(--font-num); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.qd-row .qplus { width: 40px; padding: 0; font-size: 20px; }
+.qd-row .qdone { padding: 0 10px; white-space: nowrap; }
+.qd-row.zero .qc { color: var(--cream-faint); }
+.qd-add { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.qd-plan { margin: 0; line-height: 1.5; }
+.qd-plan strong { color: var(--gold-light); }
+@media (max-width: 360px) {
+  .qd-row { grid-template-columns: 1fr auto auto; }
+  .qd-row .qdone { grid-column: 1 / -1; }
+}
